@@ -1,0 +1,103 @@
+{
+  "run_mode": "full_train",
+  "checkpoint_path": "D:\\Projects\\DEPI_ML_Graduation_Project\\baseline_cv.pt",
+  "checkpoint_verified_reload": true,
+  "checkpoint_keys": [
+    "architecture",
+    "best_val_metrics",
+    "class_to_idx",
+    "history",
+    "idx_to_class",
+    "image_size",
+    "model_state_dict",
+    "normalize_mean",
+    "normalize_std",
+    "training_config"
+  ],
+  "parameter_update_verified": true,
+  "training_config": {
+    "run_mode": "full_train",
+    "architecture": "resnet18",
+    "epochs": 6,
+    "batch_size": 32,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "optimizer": "adamw",
+    "scheduler": "plateau",
+    "early_stopping_patience": 3,
+    "seed": 42,
+    "pretrained": true,
+    "device": "cpu",
+    "split_counts": {
+      "train": 6998,
+      "val": 1500,
+      "test": 1500
+    }
+  },
+  "best_val_metrics": {
+    "best_epoch": 2,
+    "val_loss": 0.373148,
+    "val_accuracy": 0.844667,
+    "val_collision_precision": 0.665,
+    "val_collision_recall": 0.444816,
+    "val_collision_f1": 0.533066
+  },
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "train_loss": [
+      0.413502,
+      0.351447,
+      0.315685,
+      0.280212,
+      0.230682
+    ],
+    "train_accuracy": [
+      0.811089,
+      0.838668,
+      0.861389,
+      0.876393,
+      0.904687
+    ],
+    "val_loss": [
+      0.40436,
+      0.373148,
+      0.387479,
+      0.463186,
+      0.461437
+    ],
+    "val_accuracy": [
+      0.812667,
+      0.844667,
+      0.838667,
+      0.834667,
+      0.82
+    ],
+    "val_collision_recall": [
+      0.618729,
+      0.444816,
+      0.444816,
+      0.344482,
+      0.48495
+    ],
+    "val_collision_f1": [
+      0.568356,
+      0.533066,
+      0.523622,
+      0.453744,
+      0.517857
+    ],
+    "learning_rate": [
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001
+    ]
+  }
+}

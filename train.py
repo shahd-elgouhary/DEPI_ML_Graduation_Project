@@ -359,6 +359,17 @@ def train_model(
                 )
                 break
 
+    # Persist full training history inside the best checkpoint without altering best weights
+    model.load_state_dict(best_state_dict)
+    save_checkpoint(
+        checkpoint_path=target_checkpoint,
+        model=model,
+        architecture=architecture,
+        best_val_metrics=best_val_metrics,
+        training_config=training_config,
+        history=history,
+    )
+
     # Verify saved checkpoint reloads cleanly
     reloaded_model, loaded_payload = load_checkpoint(target_checkpoint, device=device)
     del reloaded_model

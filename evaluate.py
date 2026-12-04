@@ -168,6 +168,7 @@ def evaluate_model(
     batch_size: int = config.DEFAULT_BATCH_SIZE,
     num_workers: int = config.DEFAULT_NUM_WORKERS,
     base_dir: Path = config.PROJECT_ROOT,
+    history_json: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Evaluate a saved checkpoint on the held-out test split and save artifacts."""
     if not test_csv.is_file():
@@ -281,7 +282,20 @@ def evaluate_model(
 
     # Save charts and reports
     _plot_confusion_matrix(cm, class_names, output_dir / "confusion_matrix.png")
-    _plot_training_curves(checkpoint.get("history", {}), output_dir)
+
+    history = checkpoint.get("history", {})
+    arch_name = checkpoint.get("architecture", config.DEFAULT_ARCHITECTURE)
+    candidate_history_path = history_json or (config.LOGS_DIR / f"training_summary_{arch_name}.json")
+    if candidate_history_path.is_file():
+        try:
+            summary_payload = json.loads(candidate_history_path.read_text(encoding="utf-8"))
+            logged_history = summary_payload.get("history", {})
+            if len(logged_history.get("epoch", [])) >= len(history.get("epoch", [])):
+                history = logged_history
+        except Exception as exc:
+            LOGGER.warning("Could not load history from %s: %s", candidate_history_path, exc)
+
+    _plot_training_curves(history, output_dir)
 
     with (output_dir / "evaluation_metrics.json").open("w", encoding="utf-8") as fh:
         json.dump(metrics, fh, indent=2)
@@ -315,6 +329,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--batch-size", type=int, default=config.DEFAULT_BATCH_SIZE)
     parser.add_argument("--num-workers", type=int, default=config.DEFAULT_NUM_WORKERS)
+    parser.add_argument(
+        "--history-json",
+        type=Path,
+        default=None,
+        help="Optional training summary JSON containing full epoch history for curve plots.",
+    )
     return parser.parse_args()
 
 
@@ -331,6 +351,7 @@ if __name__ == "__main__":
             output_dir=args.output_dir,
             batch_size=args.batch_size,
             num_workers=args.num_workers,
+            history_json=args.history_json,
         )
         print(json.dumps(results, indent=2))
     except (FileNotFoundError, RuntimeError, ValueError) as err:

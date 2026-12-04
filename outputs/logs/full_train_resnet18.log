@@ -6,3 +6,6 @@
 2026-12-04 17:37:32,998 | INFO | Epoch 02/06 | lr=1.00e-04 | train_loss=0.3514 train_acc=0.8387 | val_loss=0.3731 val_acc=0.8447 val_collision_recall=0.4448
 2026-12-04 17:37:33,214 | INFO | Saved new best checkpoint to D:\Projects\DEPI_ML_Graduation_Project\baseline_cv.pt (val_loss=0.3731)
 2026-12-04 18:09:46,561 | INFO | Epoch 03/06 | lr=1.00e-04 | train_loss=0.3157 train_acc=0.8614 | val_loss=0.3875 val_acc=0.8387 val_collision_recall=0.4448
+2026-12-04 18:22:29,140 | INFO | Epoch 04/06 | lr=1.00e-04 | train_loss=0.2802 train_acc=0.8764 | val_loss=0.4632 val_acc=0.8347 val_collision_recall=0.3445
+2026-12-04 18:34:17,099 | INFO | Epoch 05/06 | lr=1.00e-04 | train_loss=0.2307 train_acc=0.9047 | val_loss=0.4614 val_acc=0.8200 val_collision_recall=0.4849
+2026-12-04 18:34:17,099 | INFO | Early stopping triggered after 3 epochs without val_loss improvement.

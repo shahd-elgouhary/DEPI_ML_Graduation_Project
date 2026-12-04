@@ -1,0 +1,8 @@
+              precision    recall  f1-score   support
+
+No_Collision     0.8714    0.9367    0.9029      1201
+   Collision     0.6364    0.4448    0.5236       299
+
+    accuracy                         0.8387      1500
+   macro avg     0.7539    0.6908    0.7133      1500
+weighted avg     0.8246    0.8387    0.8273      1500

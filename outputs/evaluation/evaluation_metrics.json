@@ -1,0 +1,51 @@
+{
+  "checkpoint_path": "baseline_cv.pt",
+  "architecture": "resnet18",
+  "test_csv": "D:\\Projects\\DEPI_ML_Graduation_Project\\outputs\\splits\\test.csv",
+  "num_test_samples": 1500,
+  "accuracy": 0.838667,
+  "macro_precision": 0.753891,
+  "macro_recall": 0.690768,
+  "macro_f1": 0.713256,
+  "weighted_precision": 0.824563,
+  "weighted_recall": 0.838667,
+  "weighted_f1": 0.827289,
+  "true_negatives": 1125,
+  "false_positives": 76,
+  "false_negatives": 166,
+  "true_positives": 133,
+  "confusion_matrix": [
+    [
+      1125,
+      76
+    ],
+    [
+      166,
+      133
+    ]
+  ],
+  "per_class": {
+    "No_Collision": {
+      "label": 0,
+      "precision": 0.871418,
+      "recall": 0.936719,
+      "f1_score": 0.902889,
+      "support": 1201
+    },
+    "Collision": {
+      "label": 1,
+      "precision": 0.636364,
+      "recall": 0.444816,
+      "f1_score": 0.523622,
+      "support": 299
+    }
+  },
+  "best_val_metrics": {
+    "best_epoch": 2,
+    "val_loss": 0.373148,
+    "val_accuracy": 0.844667,
+    "val_collision_precision": 0.665,
+    "val_collision_recall": 0.444816,
+    "val_collision_f1": 0.533066
+  }
+}
