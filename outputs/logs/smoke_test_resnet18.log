@@ -1,0 +1,8 @@
+2026-12-04 17:08:42,088 | INFO | Starting smoke_test | arch=resnet18 | device=cpu | epochs=4 | batch_size=16 | lr=0.0001 | optimizer=adamw
+2026-12-04 17:08:42,089 | INFO | Loaded existing splits from D:\Projects\DEPI_ML_Graduation_Project\outputs\splits
+2026-12-04 17:08:42,241 | INFO | Smoke-test subset sizes (max 500): train=350, val=75, test=75
+2026-12-04 17:09:35,054 | INFO | Epoch 01/04 | lr=1.00e-04 | train_loss=0.6388 train_acc=0.6543 | val_loss=0.5595 val_acc=0.7200 val_collision_recall=0.7895
+2026-12-04 17:09:35,152 | INFO | Saved new best checkpoint to D:\Projects\DEPI_ML_Graduation_Project\outputs\smoke_test\smoke_test_cv.pt (val_loss=0.5595)
+2026-12-04 17:10:17,699 | INFO | Epoch 02/04 | lr=1.00e-04 | train_loss=0.4249 train_acc=0.8143 | val_loss=0.5709 val_acc=0.7200 val_collision_recall=0.7895
+2026-12-04 17:11:16,301 | INFO | Epoch 03/04 | lr=1.00e-04 | train_loss=0.3263 train_acc=0.8657 | val_loss=0.5860 val_acc=0.7200 val_collision_recall=0.8684
+2026-12-04 17:11:57,809 | INFO | Epoch 04/04 | lr=1.00e-04 | train_loss=0.2212 train_acc=0.9086 | val_loss=0.6020 val_acc=0.7200 val_collision_recall=0.8421

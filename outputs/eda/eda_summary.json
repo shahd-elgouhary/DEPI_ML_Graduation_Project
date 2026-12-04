@@ -1,0 +1,75 @@
+{
+  "dataset_root": "D:\\Projects\\DEPI_ML_Graduation_Project\\data\\raw",
+  "directory_tree": [
+    "./ (1 files, 1 subdirs)",
+    "  versions/ (0 files, 1 subdirs)",
+    "    3/ (0 files, 2 subdirs)",
+    "      Compressed/ (1 files, 1 subdirs)",
+    "        dataset/ (10000 files, 0 subdirs)",
+    "      archive/ (1 files, 1 subdirs)",
+    "        dataset/ (10000 files, 0 subdirs)"
+  ],
+  "total_discovered_files": 10000,
+  "total_valid_images": 10000,
+  "total_corrupted_or_unreadable": 0,
+  "class_counts_all_files": {
+    "No_Collision": 8007,
+    "Collision": 1993
+  },
+  "class_counts_valid_images": {
+    "No_Collision": 8007,
+    "Collision": 1993
+  },
+  "class_imbalance_ratio_major_to_minor": 4.0176,
+  "image_formats_pil": {
+    "JPEG": 10000
+  },
+  "file_extensions": {
+    ".jpg": 10000
+  },
+  "width_stats": {
+    "min": 1280.0,
+    "median": 1280.0,
+    "mean": 1280.0,
+    "max": 1280.0,
+    "std": 0.0
+  },
+  "height_stats": {
+    "min": 720.0,
+    "median": 720.0,
+    "mean": 720.0,
+    "max": 720.0,
+    "std": 0.0
+  },
+  "aspect_ratio_stats": {
+    "min": 1.7778,
+    "median": 1.7778,
+    "mean": 1.7778,
+    "max": 1.7778,
+    "std": 0.0
+  },
+  "duplicates": {
+    "valid_images": 10000,
+    "exact_duplicate_groups": 2,
+    "exact_duplicate_extra_files": 2,
+    "perceptual_duplicate_groups": 16,
+    "perceptual_duplicate_extra_files": 37,
+    "total_duplicate_clusters": 18,
+    "cross_class_duplicate_groups": 4,
+    "perceptual_threshold_bits": 4
+  },
+  "handling_policy": {
+    "original_files": "Original dataset files are never modified or deleted.",
+    "corrupted_files": "Logged in corrupted_images.csv and excluded from train/val/test splits.",
+    "exact_duplicates": "Detected via SHA-256; canonical copy retained and extra exact copies logged in duplicates_report.csv and excluded from splits to prevent leakage and metric inflation.",
+    "perceptual_duplicates": "Detected via 64-bit dHash (Hamming distance <= 4); grouped via duplicate_group_id so near-duplicate clusters never span multiple splits."
+  },
+  "layout_info": {
+    "layout_type": "metadata_table",
+    "primary_metadata_file": "D:\\Projects\\DEPI_ML_Graduation_Project\\data\\raw\\versions\\3\\archive\\dataset_database.xlsx",
+    "primary_image_dir": "D:\\Projects\\DEPI_ML_Graduation_Project\\data\\raw\\versions\\3\\archive\\dataset",
+    "skipped_mirror_sources": [
+      "Compressed/ (identical mirror of archive/)"
+    ]
+  }
+}

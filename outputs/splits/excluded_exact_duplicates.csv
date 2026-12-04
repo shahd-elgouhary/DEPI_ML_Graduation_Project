@@ -1,0 +1,3 @@
+image_id,filepath,filename,class_name,label,extension,is_supported_ext,pil_format,width,height,aspect_ratio,mode,file_size_bytes,is_valid,error_message,sha256,dhash,exact_group_id,is_exact_duplicate,duplicate_group_id,is_perceptual_duplicate
+img_001733,data/raw/versions/3/archive/dataset/09291.jpg,09291.jpg,Collision,1,.jpg,True,JPEG,1280,720,1.7777777777777777,RGB,60694,True,,2b33239a9f16cd83cb6fff79a9c5bddc75a1d24c9cccd8559efc0036da7bff2f,d969a3981cffff4b,sha_001732,True,dup_001728,False
+img_006237,data/raw/versions/3/archive/dataset/04676.jpg,04676.jpg,No_Collision,0,.jpg,True,JPEG,1280,720,1.7777777777777777,RGB,68742,True,,e42e849e35e787efbb125a0f40a43e0cff792cbdf97132014b586ae62036e439,b0bab2c6c54dfcbc,sha_006234,True,dup_006212,False

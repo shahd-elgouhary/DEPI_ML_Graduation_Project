@@ -1,0 +1,1 @@
+image_id,filepath,filename,class_name,label,extension,is_supported_ext,pil_format,width,height,aspect_ratio,mode,file_size_bytes,is_valid,error_message,sha256,dhash,exact_group_id,is_exact_duplicate,duplicate_group_id,is_perceptual_duplicate

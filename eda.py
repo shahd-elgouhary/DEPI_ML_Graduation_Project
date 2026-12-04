@@ -17,7 +17,11 @@ import pandas as pd
 from PIL import Image
 import seaborn as sns
 
-from acquisition import acquire_dataset, discover_class_directories, inspect_directory_tree
+from acquisition import (
+    acquire_dataset,
+    discover_labeled_samples,
+    inspect_directory_tree,
+)
 import config
 from preprocessing import (
     create_reproducible_splits,
@@ -81,18 +85,41 @@ def _plot_class_distribution(df: pd.DataFrame, output_path: Path) -> None:
     plt.close(fig)
 
 
+def _can_plot_kde(valid_df: pd.DataFrame, column: str) -> bool:
+    """Return True only when every class subset has non-zero variance for KDE."""
+    if valid_df.empty:
+        return False
+    for _, grp in valid_df.groupby("class_name"):
+        vals = grp[column].dropna()
+        if len(vals) < 2 or vals.nunique() <= 1 or float(vals.std(ddof=0)) <= 1e-9:
+            return False
+    return True
+
+
 def _plot_image_dimensions(valid_df: pd.DataFrame, output_path: Path) -> None:
     """Save image width and height distributions and width-vs-height scatter plot."""
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
 
+    use_kde_w = _can_plot_kde(valid_df, "width")
     sns.histplot(
-        data=valid_df, x="width", hue="class_name", bins=30, kde=True, ax=axes[0]
+        data=valid_df,
+        x="width",
+        hue="class_name",
+        bins=min(30, max(int(valid_df["width"].nunique()), 5)),
+        kde=use_kde_w,
+        ax=axes[0],
     )
     axes[0].set_title("Image Width Distribution")
     axes[0].set_xlabel("Width (px)")
 
+    use_kde_h = _can_plot_kde(valid_df, "height")
     sns.histplot(
-        data=valid_df, x="height", hue="class_name", bins=30, kde=True, ax=axes[1]
+        data=valid_df,
+        x="height",
+        hue="class_name",
+        bins=min(30, max(int(valid_df["height"].nunique()), 5)),
+        kde=use_kde_h,
+        ax=axes[1],
     )
     axes[1].set_title("Image Height Distribution")
     axes[1].set_xlabel("Height (px)")
@@ -119,12 +146,13 @@ def _plot_image_dimensions(valid_df: pd.DataFrame, output_path: Path) -> None:
 def _plot_aspect_ratios(valid_df: pd.DataFrame, output_path: Path) -> None:
     """Save aspect ratio distribution chart."""
     fig, ax = plt.subplots(figsize=(9, 5))
+    use_kde_ar = _can_plot_kde(valid_df, "aspect_ratio")
     sns.histplot(
         data=valid_df,
         x="aspect_ratio",
         hue="class_name",
-        bins=35,
-        kde=True,
+        bins=min(35, max(int(valid_df["aspect_ratio"].nunique()), 5)),
+        kde=use_kde_ar,
         ax=ax,
     )
     median_ar = float(valid_df["aspect_ratio"].median())
@@ -351,11 +379,8 @@ def run_eda(
 
     resolved_root = dataset_root if dataset_root is not None else acquire_dataset()
     tree_lines = inspect_directory_tree(resolved_root)
-    class_dirs = discover_class_directories(resolved_root)
-    LOGGER.info(
-        "Discovered class directories: %s",
-        {k: [str(p) for p in v] for k, v in class_dirs.items()},
-    )
+    _, layout_info = discover_labeled_samples(resolved_root)
+    LOGGER.info("Discovered dataset layout: %s", layout_info)
 
     indexed_df = validate_and_index_dataset(resolved_root)
     indexed_df, dup_summary = detect_duplicates(
@@ -382,6 +407,7 @@ def run_eda(
         _plot_sample_grid(valid_df, eda_output_dir / "sample_grid.png", seed=seed)
 
     summary = _build_eda_summary(indexed_df, dup_summary, resolved_root, tree_lines)
+    summary["layout_info"] = layout_info
     with (eda_output_dir / "eda_summary.json").open("w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
     _write_eda_markdown_report(summary, eda_output_dir / "eda_report.md")

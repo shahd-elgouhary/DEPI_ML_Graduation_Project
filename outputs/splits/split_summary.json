@@ -1,0 +1,33 @@
+{
+  "seed": 42,
+  "deduplicate_exact": true,
+  "total_valid_images": 10000,
+  "excluded_exact_duplicates": 2,
+  "excluded_corrupted_or_unsupported": 0,
+  "retained_for_splits": 9998,
+  "splits": {
+    "train": {
+      "total": 6998,
+      "No_Collision": 5604,
+      "Collision": 1394,
+      "collision_ratio": 0.1992
+    },
+    "val": {
+      "total": 1500,
+      "No_Collision": 1201,
+      "Collision": 299,
+      "collision_ratio": 0.1993
+    },
+    "test": {
+      "total": 1500,
+      "No_Collision": 1201,
+      "Collision": 299,
+      "collision_ratio": 0.1993
+    }
+  },
+  "leakage_checks": {
+    "filepath_disjoint": true,
+    "sha256_disjoint": true,
+    "duplicate_group_disjoint": true
+  }
+}

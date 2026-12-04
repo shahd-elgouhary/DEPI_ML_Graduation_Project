@@ -12,8 +12,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageFile, UnidentifiedImageError
 from torchvision import transforms
+from tqdm import tqdm
 
-from acquisition import discover_class_directories
+from acquisition import discover_labeled_samples
 import config
 
 # Ensure truncated images raise errors during load rather than silently passing
@@ -112,95 +113,115 @@ class _UnionFind:
 
 def validate_and_index_dataset(dataset_root: Path) -> pd.DataFrame:
     """
-    Scan discovered class folders, validate every file without modifying originals,
-    and return a metadata DataFrame covering valid and corrupted/unsupported files.
+    Scan discovered labeled samples (supporting both class folders and metadata tables),
+    validate every file without modifying originals, and return a metadata DataFrame
+    covering valid and corrupted/unsupported files.
     """
-    class_dirs = discover_class_directories(dataset_root)
-    records: List[Dict[str, Any]] = []
+    labeled_samples, layout_info = discover_labeled_samples(dataset_root)
+    if not labeled_samples:
+        LOGGER.warning("No labeled samples discovered under %s", dataset_root)
+        return pd.DataFrame()
 
-    for class_name in config.CLASS_NAMES:
-        label = config.CLASS_TO_IDX[class_name]
-        folders = class_dirs.get(class_name, [])
-        if not folders:
-            LOGGER.warning("No folders found for class '%s' under %s", class_name, dataset_root)
-            continue
-
-        all_files = sorted(
-            {
-                p.resolve()
-                for folder in folders
-                for p in folder.rglob("*")
-                if p.is_file()
-            }
+    if layout_info.get("skipped_mirror_sources"):
+        LOGGER.info(
+            "Skipped duplicate mirror sources during indexing: %s",
+            layout_info["skipped_mirror_sources"],
         )
 
-        for file_path in all_files:
-            ext = file_path.suffix.lower()
-            portable = to_portable_path(file_path)
-            size_bytes = file_path.stat().st_size
+    records: List[Dict[str, Any]] = []
+    for file_path, class_name in tqdm(
+        labeled_samples, desc="Validating & hashing images", leave=False
+    ):
+        label = config.CLASS_TO_IDX[class_name]
+        ext = file_path.suffix.lower()
+        portable = to_portable_path(file_path)
+        if not file_path.is_file():
+            records.append(
+                {
+                    "filepath": portable,
+                    "filename": file_path.name,
+                    "class_name": class_name,
+                    "label": label,
+                    "extension": ext if ext else "<none>",
+                    "is_supported_ext": ext in config.SUPPORTED_IMAGE_EXTENSIONS,
+                    "pil_format": None,
+                    "width": np.nan,
+                    "height": np.nan,
+                    "aspect_ratio": np.nan,
+                    "mode": None,
+                    "file_size_bytes": 0,
+                    "is_valid": False,
+                    "error_message": "Missing file referenced by dataset index",
+                    "sha256": None,
+                    "dhash": None,
+                }
+            )
+            continue
 
-            record: Dict[str, Any] = {
-                "filepath": portable,
-                "filename": file_path.name,
-                "class_name": class_name,
-                "label": label,
-                "extension": ext if ext else "<none>",
-                "is_supported_ext": ext in config.SUPPORTED_IMAGE_EXTENSIONS,
-                "pil_format": None,
-                "width": np.nan,
-                "height": np.nan,
-                "aspect_ratio": np.nan,
-                "mode": None,
-                "file_size_bytes": size_bytes,
-                "is_valid": False,
-                "error_message": "",
-                "sha256": None,
-                "dhash": None,
-            }
+        size_bytes = file_path.stat().st_size
 
-            if ext not in config.SUPPORTED_IMAGE_EXTENSIONS:
-                record["error_message"] = f"Unsupported file extension: {ext or '<none>'}"
-                records.append(record)
-                continue
+        record: Dict[str, Any] = {
+            "filepath": portable,
+            "filename": file_path.name,
+            "class_name": class_name,
+            "label": label,
+            "extension": ext if ext else "<none>",
+            "is_supported_ext": ext in config.SUPPORTED_IMAGE_EXTENSIONS,
+            "pil_format": None,
+            "width": np.nan,
+            "height": np.nan,
+            "aspect_ratio": np.nan,
+            "mode": None,
+            "file_size_bytes": size_bytes,
+            "is_valid": False,
+            "error_message": "",
+            "sha256": None,
+            "dhash": None,
+        }
 
-            if size_bytes == 0:
-                record["error_message"] = "Empty (0-byte) file"
-                records.append(record)
-                continue
-
-            try:
-                # Pass 1: header & structural verification
-                with Image.open(file_path) as img_verify:
-                    pil_format = img_verify.format
-                    img_verify.verify()
-
-                # Pass 2: full pixel decoding & RGB conversion
-                with Image.open(file_path) as img:
-                    img.load()
-                    width, height = img.size
-                    mode = img.mode
-                    rgb = img.convert("RGB")
-                    dhash = compute_dhash(rgb)
-
-                if width <= 0 or height <= 0:
-                    raise ValueError(f"Invalid dimensions: {width}x{height}")
-
-                record.update(
-                    {
-                        "pil_format": pil_format or ext.lstrip(".").upper(),
-                        "width": int(width),
-                        "height": int(height),
-                        "aspect_ratio": float(width) / float(height),
-                        "mode": mode,
-                        "is_valid": True,
-                        "sha256": compute_sha256(file_path),
-                        "dhash": dhash,
-                    }
-                )
-            except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
-                record["error_message"] = f"{type(exc).__name__}: {exc}"
-
+        if ext not in config.SUPPORTED_IMAGE_EXTENSIONS:
+            record["error_message"] = f"Unsupported file extension: {ext or '<none>'}"
             records.append(record)
+            continue
+
+        if size_bytes == 0:
+            record["error_message"] = "Empty (0-byte) file"
+            records.append(record)
+            continue
+
+        try:
+            # Pass 1: header & structural verification
+            with Image.open(file_path) as img_verify:
+                pil_format = img_verify.format
+                img_verify.verify()
+
+            # Pass 2: full pixel decoding & RGB conversion
+            with Image.open(file_path) as img:
+                img.load()
+                width, height = img.size
+                mode = img.mode
+                rgb = img.convert("RGB")
+                dhash = compute_dhash(rgb)
+
+            if width <= 0 or height <= 0:
+                raise ValueError(f"Invalid dimensions: {width}x{height}")
+
+            record.update(
+                {
+                    "pil_format": pil_format or ext.lstrip(".").upper(),
+                    "width": int(width),
+                    "height": int(height),
+                    "aspect_ratio": float(width) / float(height),
+                    "mode": mode,
+                    "is_valid": True,
+                    "sha256": compute_sha256(file_path),
+                    "dhash": dhash,
+                }
+            )
+        except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
+            record["error_message"] = f"{type(exc).__name__}: {exc}"
+
+        records.append(record)
 
     df = pd.DataFrame(records)
     if not df.empty:
