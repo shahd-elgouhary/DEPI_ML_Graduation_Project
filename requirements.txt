@@ -1,0 +1,14 @@
+# Road Guardian — Computer Vision Module Dependencies
+# Minimum versions aligned with the inspected Python 3.13 environment.
+
+torch>=2.7.1
+torchvision>=0.22.1
+pillow>=11.2.1
+numpy>=2.2.6
+pandas>=2.3.0
+matplotlib>=3.10.6
+seaborn>=0.13.2
+scikit-learn>=1.7.2
+tqdm>=4.67.1
+kaggle>=1.7.4.5
+pytest>=9.1.1
