@@ -110,12 +110,20 @@ def has_extracted_dataset(root: Path) -> bool:
 def find_existing_dataset(
     search_roots: Optional[Sequence[Path]] = None,
 ) -> Optional[Path]:
-    """Search common project locations for an already-downloaded dataset."""
+    """Search common project locations and kagglehub cache for an existing dataset."""
+    kagglehub_cache = (
+        Path.home()
+        / ".cache"
+        / "kagglehub"
+        / "datasets"
+        / config.KAGGLE_DATASET_SLUG
+    )
     candidates = list(search_roots) if search_roots is not None else [
         config.RAW_DATA_DIR,
         config.DATA_DIR,
         config.PROJECT_ROOT / "dataset",
         config.PROJECT_ROOT,
+        kagglehub_cache,
     ]
     for candidate in candidates:
         if candidate.exists() and has_extracted_dataset(candidate):
@@ -176,13 +184,13 @@ def acquire_dataset(
     force_download: bool = False,
 ) -> Path:
     """
-    Locate an existing dataset or download and extract it using the Kaggle API.
+    Locate an existing dataset or download and extract it via kagglehub / Kaggle API.
     Keeps original extracted files untouched.
     """
     raw_data_dir.mkdir(parents=True, exist_ok=True)
 
     if not force_download:
-        existing = find_existing_dataset([raw_data_dir, config.DATA_DIR])
+        existing = find_existing_dataset()
         if existing is not None:
             LOGGER.info("Using existing dataset at %s", existing)
             return existing
@@ -193,6 +201,27 @@ def acquire_dataset(
         if has_extracted_dataset(raw_data_dir):
             return raw_data_dir
 
+    # Preferred zero-config path for public datasets: kagglehub
+    try:
+        import kagglehub  # type: ignore
+
+        LOGGER.info("Downloading '%s' via kagglehub...", dataset_slug)
+        downloaded_path = Path(
+            kagglehub.dataset_download(
+                dataset_slug,
+                force_download=force_download,
+                output_dir=str(raw_data_dir),
+            )
+        )
+        if has_extracted_dataset(downloaded_path):
+            return downloaded_path
+        if has_extracted_dataset(raw_data_dir):
+            return raw_data_dir
+    except ImportError:
+        LOGGER.info("kagglehub not installed; falling back to Kaggle API.")
+    except Exception as exc:
+        LOGGER.warning("kagglehub download attempt failed (%s); falling back to Kaggle API.", exc)
+
     creds_ok, message = check_kaggle_credentials()
     if not creds_ok:
         raise RuntimeError(message)
@@ -201,7 +230,8 @@ def acquire_dataset(
         from kaggle.api.kaggle_api_extended import KaggleApi
     except ImportError as exc:
         raise RuntimeError(
-            "The 'kaggle' package is not installed. Install it via `pip install kaggle`."
+            "Neither 'kagglehub' succeeded nor 'kaggle' is installed. "
+            "Install via `pip install kagglehub kaggle`."
         ) from exc
 
     LOGGER.info("Authenticating Kaggle API and downloading '%s'...", dataset_slug)
